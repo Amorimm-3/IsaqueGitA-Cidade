@@ -1,7 +1,22 @@
+
+using Microsoft.AspNetCore.Authentication.Cookies;
+using IsaqueGit2A.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+//REGISTAR O REPOSITÓRIO
+builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
+
+//CONFIGURA AUTENTICAÇÃO POR COOKIES
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Conta/Login";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(20);
+    });
 
 var app = builder.Build();
 
@@ -9,21 +24,18 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
 }
 
-app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthorization();
+app.UseAuthentication(); // Autentica quem é o usuario
+app.UseAuthorization(); // autoriza acessos restritos
 
 app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Conta}/{action=Login}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();
