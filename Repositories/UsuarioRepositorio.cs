@@ -1,22 +1,29 @@
-﻿using MySqlConnector;
+﻿
+using Microsoft.AspNetCore.Identity;
+using MySqlConnector;
 using IsaqueGit2A.Models;
 
 namespace IsaqueGit2A.Repositories
 {
-    public class UsuarioRepository
+    public class UsuarioRepositorio : IUsuarioRepositorio
     {
         private readonly string _connectionString;
+        private readonly PasswordHasher<UsuarioModel> _passwordHasher;
 
-        public UsuarioRepository(IConfiguration configuration)
+        public UsuarioRepositorio(IConfiguration configuration)
         {
             _connectionString = configuration
                 .GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException(
                     "String de conexão não encontrada.");
+
+            _passwordHasher = new PasswordHasher<UsuarioModel>();
         }
 
-        public async Task CadastrarAsync(UsuarioModel usuario)
+        public async Task<bool> Cadastrar(UsuarioModel usuario, string senha)
         {
+            usuario.SenhaHash = _passwordHasher.HashPassword(usuario, senha);
+
             using var conexao = new MySqlConnection(_connectionString);
 
             await conexao.OpenAsync();
@@ -31,10 +38,12 @@ namespace IsaqueGit2A.Repositories
             comando.Parameters.AddWithValue("@Email", usuario.Email);
             comando.Parameters.AddWithValue("@SenhaHash", usuario.SenhaHash);
 
-            await comando.ExecuteNonQueryAsync();
+            int resultado = await comando.ExecuteNonQueryAsync();
+
+            return resultado > 0;
         }
 
-        public async Task<UsuarioModel?> BuscarPorEmailAsync(string email)
+        public async Task<UsuarioModel?> BuscarEmail(string email)
         {
             using var conexao = new MySqlConnection(_connectionString);
 
