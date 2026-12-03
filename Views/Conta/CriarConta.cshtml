@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Criar Conta";
+}
+
+<h2>Criar Conta</h2>
+
+@if (ViewBag.Erro != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Erro
+    </div>
+}
+
+<form asp-action="CriarConta" method="post">
+
+    <div class="form-group">
+        <label for="nome">Nome:</label>
+        <input type="text" id="nome" name="nome" class="form-control" required />
+    </div>
+
+    <br />
+
+    <div class="form-group">
+        <label for="email">E-mail:</label>
+        <input type="email" id="email" name="email" class="form-control" required />
+    </div>
+
+    <br />
+
+    <div class="form-group">
+        <label for="senha">Senha:</label>
+        <input type="password" id="senha" name="senha" class="form-control" required />
+    </div>
+
+    <br />
+
+    <button type="submit" class="btn btn-primary">Cadastrar</button>
+
+</form>
+
+<p>
+    Já possui uma conta?
+    <a asp-action="Login">Faça login</a>
+</p>
